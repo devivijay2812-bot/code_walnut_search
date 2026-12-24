@@ -1,0 +1,27 @@
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./data/seed.js:/docker-entrypoint-initdb.d/01-seed.js:ro
+  api:
+    build: .
+    environment:
+      MONGO_URI: mongodb://mongo:27017/catalog
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      mongo:
+        condition: service_started
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_TARGET: http://api:8082
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - api
+volumes:
+  mongo-data:
