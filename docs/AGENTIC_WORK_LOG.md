@@ -19,9 +19,9 @@ implementation was changed to separate Maven modules and independently built ser
 | Example | AI-assisted proposal/change | Independent verification |
 |---|---|---|
 | Token security | Use BCrypt for stored credentials and short-lived signed JWTs with server-derived roles | `LoginControllerTest` decodes the issued JWT, checks issuer/subject/role/expiry, and verifies wrong and unknown credentials have the same 401 reason. `LoginHttpTest` checks blank and invalid input over MockMvc. Both passed in `mvn test`. |
-| Search behavior | Avoid user-derived regex; apply a normalized literal range and keep count/sort/skip/limit in Mongo | `SearchQueryTest` checks normalization and the literal `A+B` upper bound; `CatalogSearchServiceTest` captures the Mongo page query and checks skip, limit and deterministic sort. Both passed; real-dataset behavior remains unverified without Docker. |
-| Authorization and UI race handling | Enforce role checks in the API and abort superseded browser searches | `CatalogSecurityTest` passed missing, bad-signature, expired, viewer and admin JWT cases. All six Playwright cases passed, including viewer/admin controls, debounce and delayed stale responses. |
-| Dependency maintenance | Upgrade Vite past the audit-reported affected range and add browser tests | `npm audit` reported zero vulnerabilities; `npm run build` passed; `npm run test:e2e -- --workers=1` passed all six cases. |
+| Search behavior | Avoid user-derived regex; apply a normalized literal range and keep count/sort/skip/limit in Mongo | `SearchQueryTest` checks normalization and the literal `A+B` upper bound; `CatalogSearchServiceTest` checks skip, limit and deterministic sort. All four Mongo integration tests passed against MongoDB 7.0.50, and the 50,007-row benchmark and explain plan confirmed the seeded search behavior. |
+| Authorization and UI race handling | Enforce role checks in the API and abort superseded browser searches | `CatalogSecurityTest` passed missing, bad-signature, expired, viewer and admin JWT cases. All seven Playwright cases passed, including live login/search, viewer/admin controls, debounce and delayed stale responses. |
+| Dependency maintenance | Upgrade Vite past the audit-reported affected range and add browser tests | `npm audit` reported zero vulnerabilities; `npm run build` passed; `npm run test:e2e -- --workers=1` passed all seven cases. |
 
 ## Verification record
 
@@ -49,5 +49,8 @@ implementation was changed to separate Maven modules and independently built ser
 
 - **Done locally:** Implementation, all Java and browser tests, full seeded Compose smoke checks,
   measured benchmark and explain evidence, and assignment documentation.
-- **Outstanding:** Push to a private repository and create the hand-in PR. No remote PR was
-  published because the user chose to keep the result local and the configured origin is public.
+- **Hand-in:** Pushed to the private repository's `solution` branch; PR #1 to `main` is open.
+  The original brief requested `candidate/solution`, but the user later directed the push to
+  `solution`. The local `candidate/solution` branch remains available.
+- **Timebox:** Elapsed work hours were not tracked, so the requested six-hour limit cannot be
+  confirmed from this log.

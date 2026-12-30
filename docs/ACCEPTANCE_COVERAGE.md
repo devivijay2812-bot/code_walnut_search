@@ -20,5 +20,9 @@
   Mongo Testcontainers tests ran successfully against MongoDB 7.0.50; the browser suite includes a
   live Compose login/search test. The seeded-stack benchmark and query-plan evidence are recorded
   in `docs/PERFORMANCE.md`.
-- **Outstanding:** Push to a private repository and open the hand-in PR. The user asked to keep
-  changes local; no repository publication has been performed.
+- **Hand-in:** The private repository contains the pushed `solution` branch and open PR #1 to
+  `main`. The original brief names the source branch `candidate/solution`; the user later
+  explicitly requested `solution`, so the PR follows that direction instead. A local
+  `candidate/solution` branch also exists.
+- **Timebox:** The work log does not record elapsed hours, so compliance with the requested
+  six-hour cap cannot be independently confirmed.
