@@ -66,6 +66,54 @@ test('viewer searches and pages through matching products', async ({ page }) => 
   await expect(page.getByText('Page 2 of 2')).toBeVisible();
 });
 
+test('category filter resets pagination and empty searches are clear', async ({ page }) => {
+  await installApi(page);
+  const searchRequests = [];
+  await page.route('**/api/products/search**', async route => {
+    const url = new URL(route.request().url());
+    const query = url.searchParams.get('q') || '';
+    const category = url.searchParams.get('category') || '';
+    const pageNumber = Number(url.searchParams.get('page') || 0);
+    searchRequests.push({ query, category, page: pageNumber });
+
+    if (category === 'OFFICE' && query.toLowerCase().startsWith('alpha')) {
+      await route.fulfill({
+        status: 200,
+        json: {
+          items: [{ id: 'FIX-007', name: 'Alpha Notebook', category: 'OFFICE', priceCents: 5000 }],
+          page: pageNumber,
+          size: 2,
+          total: 1,
+          totalPages: 1
+        }
+      });
+      return;
+    }
+    if (query === 'missing') {
+      await route.fulfill({
+        status: 200,
+        json: { items: [], page: pageNumber, size: 2, total: 0, totalPages: 0 }
+      });
+      return;
+    }
+    await route.fallback();
+  });
+
+  await signIn(page);
+  await page.getByLabel('Name prefix').fill('alpha');
+  await expect(page.getByText('Page 1 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+
+  await page.getByLabel('Category').selectOption('OFFICE');
+  await expect(page.getByText('Alpha Notebook')).toBeVisible();
+  await expect(page.getByText('Page 1 of 1')).toBeVisible();
+  expect(searchRequests).toContainEqual({ query: 'alpha', category: 'OFFICE', page: 0 });
+
+  await page.getByLabel('Name prefix').fill('missing');
+  await expect(page.getByText('No products found.')).toBeVisible();
+});
+
 test('invalid credentials show an error and keep sign-in available', async ({ page }) => {
   await installApi(page);
   await signIn(page, 'viewer', 'incorrect');
@@ -153,4 +201,13 @@ test('a 401 clears the session and prompts for sign-in', async ({ page }) => {
 
   await expect(page.getByLabel('Username')).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('session has expired');
+});
+
+test('catalog failures are shown to the user', async ({ page }) => {
+  await installApi(page);
+  await page.route('**/api/products/search**', route =>
+    route.fulfill({ status: 503, json: { message: 'Catalog unavailable' } }));
+  await signIn(page);
+
+  await expect(page.getByRole('alert')).toContainText('Catalog unavailable');
 });

@@ -20,8 +20,8 @@ implementation was changed to separate Maven modules and independently built ser
 |---|---|---|
 | Token security | Use BCrypt for stored credentials and short-lived signed JWTs with server-derived roles | `LoginControllerTest` decodes the issued JWT, checks issuer/subject/role/expiry, and verifies wrong and unknown credentials have the same 401 reason. `LoginHttpTest` checks blank and invalid input over MockMvc. Both passed in `mvn test`. |
 | Search behavior | Avoid user-derived regex; apply a normalized literal range and keep count/sort/skip/limit in Mongo | `SearchQueryTest` checks normalization and the literal `A+B` upper bound; `CatalogSearchServiceTest` checks skip, limit and deterministic sort. All four Mongo integration tests passed against MongoDB 7.0.50, and the 50,007-row benchmark and explain plan confirmed the seeded search behavior. |
-| Authorization and UI race handling | Enforce role checks in the API and abort superseded browser searches | `CatalogSecurityTest` passed missing, bad-signature, expired, viewer and admin JWT cases. All seven Playwright cases passed, including live login/search, viewer/admin controls, debounce and delayed stale responses. |
-| Dependency maintenance | Upgrade Vite past the audit-reported affected range and add browser tests | `npm audit` reported zero vulnerabilities; `npm run build` passed; `npm run test:e2e -- --workers=1` passed all seven cases. |
+| Authorization and UI race handling | Enforce role checks in the API and abort superseded browser searches | `CatalogSecurityTest` passed missing, bad-signature, expired, viewer and admin JWT cases. All nine Playwright cases passed, including live login/search, category/page reset, empty results, visible API failures, viewer/admin controls, debounce and delayed stale responses. |
+| Dependency maintenance | Upgrade Vite past the audit-reported affected range and add browser tests | `npm audit` reported zero vulnerabilities; `npm run build` passed; `npm run test:e2e -- --workers=1` passed all nine cases. |
 
 ## Verification record
 
@@ -32,8 +32,8 @@ implementation was changed to separate Maven modules and independently built ser
   passed afterward.
 - `npm --prefix frontend run build`: passed; `npm --prefix frontend audit --audit-level=moderate`:
   zero vulnerabilities.
-- `npm --prefix frontend run test:e2e -- --workers=1`: all 7 browser tests passed, including the
-  live Compose login/search case.
+- `npm --prefix frontend run test:e2e -- --workers=1`: all 9 browser tests passed, including the
+  live Compose login/search case, category/page reset, no-results state, and visible catalog errors.
 - Compose started successfully; MongoDB reported 50,007 seeded products and version 7.0.50.
   Auth/catalog health, live login and search were verified.
 - `py -3 scripts\\benchmark.py --query "Item 0" --category TOOLS --runs 60 --warmup 5`: 15,686
