@@ -1,1 +1,1 @@
-Seeded by MongoDB's docker-entrypoint init scripts. This independent fixture data contains 50,007 products for local testing.
+Seeded by MongoDB's docker-entrypoint init scripts. Includes 50,000 deterministic, zero-padded Item products and 7 named acceptance fixtures (50,007 total).

@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: { '/api': { target: process.env.VITE_API_TARGET || 'http://localhost:8082' } }
+    proxy: {
+      '/api/auth': { target: process.env.VITE_AUTH_TARGET || 'http://localhost:8081' },
+      '/api/products': { target: process.env.VITE_CATALOG_TARGET || 'http://localhost:8082' }
+    }
   }
 });
